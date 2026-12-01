@@ -34,8 +34,9 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.WaterFluid;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.transfer.TransferUtil;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 
 public class MechanicalConduitScenes {
 
@@ -78,10 +79,9 @@ public class MechanicalConduitScenes {
 
         scene.idle(70);
 
-        FluidStack water = new FluidStack(Fluids.WATER,16000);
+        FluidStack water = new FluidStack(Fluids.WATER,16 * FluidConstants.BUCKET);
 
-        scene.world().modifyBlockEntity(tankPos, FluidTankBlockEntity.class, be -> be.getTankInventory()
-                .fill(water, IFluidHandler.FluidAction.EXECUTE));
+        scene.world().modifyBlockEntity(tankPos, FluidTankBlockEntity.class, be -> TransferUtil.insertFluid(be.getTankInventory(), water));
 
         scene.world().moveSection(conduitSelection, util.vector().of(0, 1, 0), 10);
         scene.idle(10);
@@ -158,10 +158,9 @@ public class MechanicalConduitScenes {
         scene.showBasePlate();
         scene.idle(10);
 
-        FluidStack water = new FluidStack(Fluids.WATER,16000);
+        FluidStack water = new FluidStack(Fluids.WATER,16 * FluidConstants.BUCKET);
 
-        scene.world().modifyBlockEntity(tankPos, FluidTankBlockEntity.class, be -> be.getTankInventory()
-                .fill(water, IFluidHandler.FluidAction.EXECUTE));
+        scene.world().modifyBlockEntity(tankPos, FluidTankBlockEntity.class, be -> TransferUtil.insertFluid(be.getTankInventory(), water));
 
 
         scene.world().showSection(fluidStuff, Direction.NORTH);
@@ -278,10 +277,9 @@ public class MechanicalConduitScenes {
         scene.world().showSection(pump1, Direction.NORTH);
         ElementLink<WorldSectionElement> tankLink = scene.world().showIndependentSection(tank, Direction.NORTH);
 
-        FluidStack water = new FluidStack(Fluids.WATER,16000);
+        FluidStack water = new FluidStack(Fluids.WATER,16 * FluidConstants.BUCKET);
 
-        scene.world().modifyBlockEntity(tankStart, FluidTankBlockEntity.class, be -> be.getTankInventory()
-                .fill(water, IFluidHandler.FluidAction.EXECUTE));
+        scene.world().modifyBlockEntity(tankStart, FluidTankBlockEntity.class, be -> TransferUtil.insertFluid(be.getTankInventory(), water));
 
         scene.idle(10);
 
@@ -328,8 +326,7 @@ public class MechanicalConduitScenes {
         scene.idle(80);
 
         for (int i = 0; i < 16; i++) {
-            scene.world().modifyBlockEntity(tankStart, FluidTankBlockEntity.class, be -> be.getTankInventory()
-                    .drain(1000, IFluidHandler.FluidAction.EXECUTE));
+            scene.world().modifyBlockEntity(tankStart, FluidTankBlockEntity.class, be -> TransferUtil.extractAnyFluid(be.getTankInventory(), FluidConstants.BUCKET));
             scene.idle(1);
         }
 
@@ -340,11 +337,10 @@ public class MechanicalConduitScenes {
         ItemStack stack = new ItemStack(Items.POTION);
         PotionUtils.setPotion(stack, Potions.FIRE_RESISTANCE);
         FluidStack fireResPotion = PotionFluidHandler.getFluidFromPotionItem(stack);
-        fireResPotion.setAmount(1000);
+        fireResPotion.setAmount(FluidConstants.BUCKET);
 
         for (int i = 0; i < 16; i++) {
-            scene.world().modifyBlockEntity(tankStart, FluidTankBlockEntity.class, be -> be.getTankInventory()
-                    .fill(fireResPotion, IFluidHandler.FluidAction.EXECUTE));
+            scene.world().modifyBlockEntity(tankStart, FluidTankBlockEntity.class, be -> TransferUtil.insertFluid(be.getTankInventory(), fireResPotion));
             scene.idle(1);
         }
 
