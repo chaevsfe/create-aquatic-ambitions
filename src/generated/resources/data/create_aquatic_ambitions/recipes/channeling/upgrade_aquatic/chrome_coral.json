@@ -1,11 +1,13 @@
 {
-  "type": "create_aquatic_ambitions:channeling",
-  "conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "forge:mod_loaded",
-      "modid": "upgrade_aquatic"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "upgrade_aquatic"
+      ]
     }
   ],
+  "type": "create_aquatic_ambitions:channeling",
   "ingredients": [
     {
       "item": "upgrade_aquatic:dead_chrome_coral"
