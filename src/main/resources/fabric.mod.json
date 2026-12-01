@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "create_aquatic_ambitions",
+  "version": "${version}",
+  "name": "Create: Aquatic Ambitions",
+  "description": "Create Mod Addon that adds new, unique bulk processing along with fun recipes.",
+  "authors": [
+    "Davi Oliva",
+    "chaevsfe"
+  ],
+  "contributors": [
+    "Ray",
+    "TelluriumElement"
+  ],
+  "contact": {
+    "homepage": "https://github.com/chaevsfe/create-aquatic-ambitions",
+    "sources": "https://github.com/chaevsfe/create-aquatic-ambitions",
+    "issues": "https://github.com/chaevsfe/create-aquatic-ambitions/issues",
+    "upstream": "https://modrinth.com/mod/9SyaPzp7"
+  },
+  "license": [
+    "MIT"
+  ],
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.davio.aquaticambitions.CreateAquaticAmbitions"
+    ],
+    "client": [
+      "net.davio.aquaticambitions.CreateAquaticAmbitionsClient"
+    ],
+    "jei_mod_plugin": [
+      "net.davio.aquaticambitions.compat.jei.CAAJEI"
+    ]
+  },
+  "depends": {
+    "minecraft": "~1.20.1",
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": "*",
+    "create": "${create_version_range}",
+    "java": ">=17"
+  },
+  "suggests": {
+    "jei": "*"
+  }
+}

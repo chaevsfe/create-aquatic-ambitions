@@ -3,3 +3,8 @@
 /run-data
 /.gradle
 /.vscode
+/.idea
+/bin
+/out
+*.iml
+.DS_Store
