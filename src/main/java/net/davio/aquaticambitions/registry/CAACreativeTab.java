@@ -21,7 +21,7 @@ public class CAACreativeTab {
         static {
             Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricItemGroup.builder()
                     .title(Component.literal("Create Aquatic Ambitions"))
-                    .icon(CAAItems.PRISMARINE_ALLOY::asStack)
+                    .icon(() -> CAAItems.PRISMARINE_ALLOY.asStack())
                     .displayItems((params,output)-> {
                         output.accept(CAAItems.PRISMARINE_ALLOY);
                         output.accept(CAABlocks.PRISMARINE_ALLOY_BLOCK);
