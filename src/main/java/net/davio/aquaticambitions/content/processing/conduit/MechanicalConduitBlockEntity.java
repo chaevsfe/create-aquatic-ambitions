@@ -268,10 +268,12 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
         }
 
         int maxAwakanedTicks = 0;
+        boolean countedDown = false;
 
         for(MechanicalConduitEffect conduitEffect : conduitEffectsMap.values()) {
             if (conduitEffect.isActive()) {
                 conduitEffect.subtractTicks();
+                countedDown = true;
 
                 //Handle effects
                 if (conduitEffect.getFluidTag() == Tags.Fluids.MILK) {
@@ -298,6 +300,8 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
             }
             awakenedTicks = maxAwakanedTicks;
         }
+        if (countedDown)
+            setChanged();
         updateBlockState();
         sendData();
     }
@@ -316,6 +320,14 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
         }
         compound.put("ConduitEffects", effectsTag);
 
+        CompoundTag amplifiersTag = new CompoundTag();
+        for (Map.Entry<String, MechanicalConduitEffect> entry : conduitEffectsMap.entrySet()) {
+            if (entry.getValue().getAmplifier() > 0)
+                amplifiersTag.putInt(entry.getKey(), entry.getValue().getAmplifier());
+        }
+        if (!amplifiersTag.isEmpty())
+            compound.put("ConduitAmplifiers", amplifiersTag);
+
         super.write(compound, clientPacket);
     }
 
@@ -329,6 +341,12 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
             if (effect != null) {
                 effect.setTicks(effectsTag.getInt(key));
             }
+        }
+
+        CompoundTag amplifiersTag = compound.getCompound("ConduitAmplifiers");
+        for (Map.Entry<String, MechanicalConduitEffect> entry : conduitEffectsMap.entrySet()) {
+            entry.getValue().resetAmplifier();
+            entry.getValue().setAmplifier(amplifiersTag.getInt(entry.getKey()));
         }
     }
 
