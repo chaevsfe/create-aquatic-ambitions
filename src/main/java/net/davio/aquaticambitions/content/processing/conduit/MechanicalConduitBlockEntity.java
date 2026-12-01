@@ -153,7 +153,13 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
 
         behaviours.add(entityTypeSelector = new ScrollOptionBehaviour<>(EntitySelectionMode.class,
                 CAALang.translateDirect("mechanical_conduit.entity_filter.title"), this,
-                new MechanicalConduitModeSlot()));
+                new MechanicalConduitModeSlot()) {
+            @Override
+            public void read(CompoundTag nbt, boolean clientPacket) {
+                super.read(nbt, clientPacket);
+                value = Mth.clamp(value, 0, max);
+            }
+        });
     }
 
     @Override
