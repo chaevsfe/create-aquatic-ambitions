@@ -1,0 +1,45 @@
+Create: Aquatic Ambitions, Fabric 1.20.1
+========================================
+
+This is an unofficial Fabric port of Create: Aquatic Ambitions to Minecraft
+1.20.1, built against Create Fabric 6.0.8.1 (Fabricators of Create). It is not
+produced, endorsed or supported by the authors of the original mod.
+
+Upstream project
+----------------
+Create: Aquatic Ambitions
+Copyright (c) 2024 Davi O (DaviO, Davi Oliva)
+https://github.com/davioliva16/create-aquatic-ambitions
+https://modrinth.com/mod/9SyaPzp7
+MIT License. This port starts from the upstream forge-1.20.1 branch, version
+2.0.2 (commit 6d4bed5f53a85586cd362d9ab1c1443d7659e92e). The text in LICENSE
+is that branch's licence file with one line added for the port, and it ships
+inside both the mod jar and the sources jar.
+
+Upstream contributors
+---------------------
+DaviO (Davi Oliva), author
+Ray (Shen-Ming-Hong), Simplified and Traditional Chinese translations
+TelluriumElement, translation fixes
+
+Port
+----
+Ported by chaevsfe, 2026.
+https://github.com/chaevsfe/create-aquatic-ambitions
+The port is distributed under the same MIT License as the upstream project.
+
+Third-party code
+----------------
+None. This port nests no library and contains no code from any other port.
+It uses Create Fabric, Registrate, Porting Lib, Ponder, Flywheel and Forge
+Config API Port as they ship inside Create Fabric at runtime, and JEI's API
+only when JEI is installed.
+
+Assets
+------
+Textures, models, structures, translations and data files are shipped as the
+upstream project ships them, under its MIT licence. Two of them,
+textures/block/wind.png and wind_vertical.png, are byte-identical copies of
+Minecraft's conduit wind textures that upstream bundles; they remain the
+property of Mojang Studios. Assets belonging to Create Fabric are not bundled;
+the mod resolves them from Create Fabric at runtime.
