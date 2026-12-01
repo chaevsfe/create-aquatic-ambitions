@@ -3,23 +3,13 @@ package net.davio.aquaticambitions;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.davio.aquaticambitions.ponder.CAAPonderPlugin;
 import net.davio.aquaticambitions.registry.CAAPartials;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.fabricmc.api.ClientModInitializer;
 
-public class CreateAquaticAmbitionsClient {
+public class CreateAquaticAmbitionsClient implements ClientModInitializer {
 
-    public CreateAquaticAmbitionsClient() {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+    @Override
+    public void onInitializeClient() {
         CAAPartials.init();
         PonderIndex.addPlugin(new CAAPonderPlugin());
-        modEventBus.register(this);
-
-    }
-
-    @SubscribeEvent
-    public static void setup(final FMLClientSetupEvent event) {
-        //PonderIndex.addPlugin(new CAAPonderPlugin()); - I'm not sure why calling ponder here did not work
     }
 }

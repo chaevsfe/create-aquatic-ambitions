@@ -4,6 +4,7 @@ import net.createmod.catnip.lang.Lang;
 
 import com.simibubi.create.Create;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
@@ -17,29 +18,25 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.material.FluidState;
 
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
-
-import java.util.Collections;
+import net.minecraft.core.Registry;
 
 import static net.davio.aquaticambitions.CreateAquaticAmbitions.MODID;
 
 public class CAATags {
-    public static <T> TagKey<T> optionalTag(IForgeRegistry<T> registry, ResourceLocation id) {
-        return registry.tags()
-                .createOptionalTagKey(id, Collections.emptySet());
+    public static <T> TagKey<T> optionalTag(Registry<T> registry, ResourceLocation id) {
+        return TagKey.create(registry.key(), id);
     }
-    public static <T> TagKey<T> forgeTag(IForgeRegistry<T> registry, String path) {
-        return optionalTag(registry, new ResourceLocation("forge", path));
+    public static <T> TagKey<T> forgeTag(Registry<T> registry, String path) {
+        return optionalTag(registry, new ResourceLocation("c", path));
     }
     public static TagKey<Block>forgeBlockTag(String path) {
-        return forgeTag(ForgeRegistries.BLOCKS, path);
+        return forgeTag(BuiltInRegistries.BLOCK, path);
     }
     public static TagKey<Item> forgeItemTag(String path) {
-        return forgeTag(ForgeRegistries.ITEMS, path);
+        return forgeTag(BuiltInRegistries.ITEM, path);
     }
     public static TagKey<Fluid> forgeFluidTag(String path) {
-        return forgeTag(ForgeRegistries.FLUIDS, path);
+        return forgeTag(BuiltInRegistries.FLUID, path);
     }
 
     public enum NameSpace {
@@ -88,9 +85,9 @@ public class CAATags {
         CAABlockTags(NameSpace namespace, String path, boolean optional, boolean alwaysDatagen) {
         ResourceLocation id = new ResourceLocation(namespace.id, path == null ? Lang.asId(name()) : path);
         if (optional) {
-            tag = optionalTag(ForgeRegistries.BLOCKS, id);
+            tag = optionalTag(BuiltInRegistries.BLOCK, id);
         } else {
-            tag = BlockTags.create(id);
+            tag = TagKey.create(Registries.BLOCK, id);
         }
         this.alwaysDatagen = alwaysDatagen;
         }
@@ -139,9 +136,9 @@ public class CAATags {
         CAAItemTags(NameSpace namespace, String path, boolean optional, boolean alwaysDatagen) {
             ResourceLocation id = new ResourceLocation(namespace.id, path == null ? Lang.asId(name()) : path);
             if (optional) {
-                tag = optionalTag(ForgeRegistries.ITEMS, id);
+                tag = optionalTag(BuiltInRegistries.ITEM, id);
             } else {
-                tag = ItemTags.create(id);
+                tag = TagKey.create(Registries.ITEM, id);
             }
             this.alwaysDatagen = alwaysDatagen;
         }
@@ -210,9 +207,9 @@ public class CAATags {
         CAAFluidTags(NameSpace namespace, String path, boolean optional, boolean alwaysDatagen) {
             ResourceLocation id = new ResourceLocation(namespace.id, path == null ? Lang.asId(name()) : path);
             if (optional) {
-                tag = optionalTag(ForgeRegistries.FLUIDS, id);
+                tag = optionalTag(BuiltInRegistries.FLUID, id);
             } else {
-                tag = FluidTags.create(id);
+                tag = TagKey.create(Registries.FLUID, id);
             }
             this.alwaysDatagen = alwaysDatagen;
         }
