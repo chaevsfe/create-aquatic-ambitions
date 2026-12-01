@@ -1,6 +1,5 @@
 package net.davio.aquaticambitions.content.processing.conduit;
 
-import com.blamejared.crafttweaker.api.fluid.IFluidStack;
 import com.simibubi.create.AllFluids;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -50,14 +49,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.SidedStorageBlockEntity;
+import org.jetbrains.annotations.Nullable;
 
 import net.davio.aquaticambitions.content.processing.conduit.MechanicalConduitBlock.ConduitPowerLevel;
 
@@ -65,9 +65,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, SidedStorageBlockEntity {
 
-    private static final int TANK_CAPACITY = 1000;
+    private static final long TANK_CAPACITY = FluidConstants.BUCKET;
 
     private SmartFluidTankBehaviour tank;
 
@@ -157,11 +157,10 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
     }
 
     @Override
-    public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-        if (cap == ForgeCapabilities.FLUID_HANDLER && side == Direction.DOWN)
-            return tank.getCapability()
-                    .cast();
-        return super.getCapability(cap, side);
+    public @Nullable Storage<FluidVariant> getFluidStorage(@Nullable Direction side) {
+        if (side == Direction.DOWN)
+            return tank.getCapability();
+        return null;
     }
 
     private void consumeFluid() {
@@ -178,7 +177,8 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
             }
         }
 
-        tank.getPrimaryHandler().drain(TANK_CAPACITY, IFluidHandler.FluidAction.EXECUTE);
+        if (!tank.getPrimaryHandler().isEmpty())
+            tank.getPrimaryHandler().setFluid(FluidStack.EMPTY);
 
         notifyUpdate();
         updateBlockState();
@@ -331,12 +331,12 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private boolean shouldTickAnimation() {
         return !VisualizationManager.supportsVisualization(level);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void tickAnimation() { //This is just for player tracking, everything else is done in visual class
         float eyeTarget = 0;
         LocalPlayer player = Minecraft.getInstance().player;
@@ -442,11 +442,11 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
         float conversionRate;
 
         if (CAATags.CAAFluidTags.CONDUIT_FUEL.matches(fluidStack.getFluid())) {
-            conversionRate  = CAAConfigs.server().conduitCage.waterAwakenConversionRate.get()*20/1000f;
+            conversionRate  = CAAConfigs.server().conduitCage.waterAwakenConversionRate.get()*20f/FluidConstants.BUCKET;
         } else if (fluidStack.getFluid().isSame(AllFluids.POTION.get())) {
-            conversionRate = CAAConfigs.server().conduitCage.potionAwakenConversionRate.get()*20/1000f;
+            conversionRate = CAAConfigs.server().conduitCage.potionAwakenConversionRate.get()*20f/FluidConstants.BUCKET;
         } else {
-            conversionRate = CAAConfigs.server().conduitCage.fluidAwakenConversionRate.get()*20/1000f;
+            conversionRate = CAAConfigs.server().conduitCage.fluidAwakenConversionRate.get()*20f/FluidConstants.BUCKET;
         }
 
         return conversionRate;
