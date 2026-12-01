@@ -61,6 +61,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.davio.aquaticambitions.content.processing.conduit.MechanicalConduitBlock.ConduitPowerLevel;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -172,19 +173,37 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
     private void consumeFluid() {
 
         FluidStack fluidStack = tank.getPrimaryHandler().getFluid();
+        float conversionRate = getConversionRate(fluidStack);
 
+        List<MechanicalConduitEffect> fedEffects = new ArrayList<>();
         for(MechanicalConduitEffect conduitEffect : conduitEffectsMap.values()) {
             if (fluidStack.getFluid().is(conduitEffect.getFluidTag()) || potionHasEffect(fluidStack, conduitEffect)) // or NBT matches create:potion
-                {
-                conduitEffect.addTicks((getConversionRate(fluidStack)*fluidStack.getAmount()));
-            }
-            if (conduitEffect.getTicks() > awakenedTicksLimit) {
+                fedEffects.add(conduitEffect);
+        }
+
+        long consumed = fluidStack.getAmount();
+        if (!fedEffects.isEmpty()) {
+            long convertible = 0;
+            for (MechanicalConduitEffect conduitEffect : fedEffects)
+                convertible = Math.max(convertible, Mth.ceil(conduitEffect.getTicksUntil(awakenedTicksLimit) / conversionRate));
+            consumed = Math.min(consumed, convertible);
+        }
+
+        for (MechanicalConduitEffect conduitEffect : fedEffects) {
+            conduitEffect.addTicks(conversionRate * consumed);
+            if (conduitEffect.getTicks() > awakenedTicksLimit)
+                conduitEffect.setTicks(awakenedTicksLimit);
+        }
+        for(MechanicalConduitEffect conduitEffect : conduitEffectsMap.values()) {
+            if (conduitEffect.getTicks() >= awakenedTicksLimit) {
                 tank.forbidInsertion();
             }
         }
 
-        if (!tank.getPrimaryHandler().isEmpty())
-            tank.getPrimaryHandler().setFluid(FluidStack.EMPTY);
+        if (consumed > 0) {
+            long remaining = fluidStack.getAmount() - consumed;
+            tank.getPrimaryHandler().setFluid(remaining > 0 ? new FluidStack(fluidStack, remaining) : FluidStack.EMPTY);
+        }
 
         notifyUpdate();
         updateBlockState();
