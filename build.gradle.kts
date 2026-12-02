@@ -64,6 +64,7 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 tasks.processResources {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude(".cache/**")
+    exclude("data/forge/loot_modifiers/**", "data/create_aquatic_ambitions/loot_modifiers/**")
     val props = mapOf(
         "version" to project.version,
         "fabric_loader_version" to project.property("fabric_loader_version"),
