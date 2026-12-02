@@ -39,7 +39,9 @@ Assets
 ------
 Textures, models, structures, translations and data files are the upstream
 project's own work and ship under its MIT licence. The mod icon is the port's
-own. Minecraft's own textures (the conduit and its wind animation, the effect
-icons) are not bundled: the mod draws them from the game's resources at
-runtime. Assets belonging to Create Fabric are not bundled either; the mod
-resolves them from Create Fabric at runtime.
+render of the Conduit Cage: its frame is the mod's own texture, and its shell
+and eye are Minecraft's conduit textures, which remain the property of Mojang
+Studios. Apart from that icon, Minecraft's own textures (the conduit and its
+wind animation, the effect icons) are not bundled: the mod draws them from the
+game's resources at runtime. Assets belonging to Create Fabric are not
+bundled either; the mod resolves them from Create Fabric at runtime.
