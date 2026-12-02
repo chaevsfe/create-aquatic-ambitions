@@ -37,9 +37,9 @@ only when JEI is installed.
 
 Assets
 ------
-Textures, models, structures, translations and data files are shipped as the
-upstream project ships them, under its MIT licence. Two of them,
-textures/block/wind.png and wind_vertical.png, are byte-identical copies of
-Minecraft's conduit wind textures that upstream bundles; they remain the
-property of Mojang Studios. Assets belonging to Create Fabric are not bundled;
-the mod resolves them from Create Fabric at runtime.
+Textures, models, structures, translations and data files are the upstream
+project's own work and ship under its MIT licence. The mod icon is the port's
+own. Minecraft's own textures (the conduit and its wind animation, the effect
+icons) are not bundled: the mod draws them from the game's resources at
+runtime. Assets belonging to Create Fabric are not bundled either; the mod
+resolves them from Create Fabric at runtime.
