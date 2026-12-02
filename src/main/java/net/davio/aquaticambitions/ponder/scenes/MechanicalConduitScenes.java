@@ -16,7 +16,7 @@ import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.davio.aquaticambitions.content.processing.conduit.MechanicalConduitBlock;
-import net.davio.aquaticambitions.registry.CAAIcons;
+import net.davio.aquaticambitions.registry.CAAEffectIcons;
 import net.davio.aquaticambitions.util.CAALang;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -318,7 +318,7 @@ public class MechanicalConduitScenes {
 
         scene.idle(80);
 
-        scene.overlay().showControls(itemVec, Pointing.LEFT, 60).showing(CAAIcons.I_CONDUIT_POWER);
+        scene.overlay().showControls(itemVec, Pointing.LEFT, 60).showing(CAAEffectIcons.I_CONDUIT_POWER);
 
         scene.effects().emitParticles(itemVec, scene.effects().simpleParticleEmitter(ParticleTypes.ENTITY_EFFECT, VecHelper.offsetRandomly(
                 Vec3.ZERO, random, 1/16f)), 0.2f, 60);
@@ -351,7 +351,7 @@ public class MechanicalConduitScenes {
 
         scene.idle(80);
 
-        scene.overlay().showControls(itemVec, Pointing.LEFT, 60).showing(CAAIcons.I_FIRE_RES);
+        scene.overlay().showControls(itemVec, Pointing.LEFT, 60).showing(CAAEffectIcons.I_FIRE_RES);
 
         scene.effects().emitParticles(itemVec, scene.effects().simpleParticleEmitter(ParticleTypes.ENTITY_EFFECT, VecHelper.offsetRandomly(
                 Vec3.ZERO, random, 1/16f)), 0.2f, 60);

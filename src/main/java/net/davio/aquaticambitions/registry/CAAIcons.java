@@ -34,10 +34,7 @@ public class CAAIcons extends AllIcons {
             I_PLAYERS = next(),
             I_FRIENDLY_MOBS = next(),
             I_PLAYERS_FRIENDLY_MOBS = next(),
-            I_MONSTERS = next(),
-
-            I_CONDUIT_POWER = newRow(), //Used on ponder.
-            I_FIRE_RES = next();
+            I_MONSTERS = next();
 
     public CAAIcons(int x, int y) {
         super(x, y);
