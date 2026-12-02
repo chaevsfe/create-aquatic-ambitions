@@ -7,17 +7,23 @@ import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.davio.aquaticambitions.registry.CAAPartials;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public class FakeConduitRenderer extends SafeBlockEntityRenderer<FakeActiveConduitBlockEntity> {
+
+    private static final ResourceLocation WIND = new ResourceLocation("entity/conduit/wind");
+    private static final ResourceLocation WIND_VERTICAL = new ResourceLocation("entity/conduit/wind_vertical");
 
     //The ENTIRE point of this block is being able to render a conduit in ponder scenes.
     //It will not be available anywhere but with commands
@@ -62,6 +68,8 @@ public class FakeConduitRenderer extends SafeBlockEntityRenderer<FakeActiveCondu
                 .rotateZCentered(rotateYZ);
         draw(cageBuffer, rotateYZ, ms, bufferSource.getBuffer(RenderType.cutout()));
 
+        Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WIND);
+        Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WIND_VERTICAL);
         SuperByteBuffer windBuffer = CachedBuffers.partial(CAAPartials.CONDUIT_WIND, blockState);
         if (modelTransform != null)
             windBuffer.transform(modelTransform);
