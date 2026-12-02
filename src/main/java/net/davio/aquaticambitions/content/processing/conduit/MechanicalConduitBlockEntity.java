@@ -333,7 +333,6 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
 
     protected void read(CompoundTag compound, boolean clientPacket) {
         awakenedTicks = compound.getInt("awakenedTimeRemaining");
-        super.read(compound, clientPacket);
 
         CompoundTag effectsTag = compound.getCompound("ConduitEffects");
         for (String key : effectsTag.getAllKeys()) {
@@ -348,6 +347,8 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
             entry.getValue().resetAmplifier();
             entry.getValue().setAmplifier(amplifiersTag.getInt(entry.getKey()));
         }
+
+        super.read(compound, clientPacket);
     }
 
     public ConduitPowerLevel getConduitLevelFromBlock() {
