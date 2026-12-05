@@ -21,27 +21,35 @@ public class MechanicalConduitGoggles extends TooltipBehaviour<MechanicalConduit
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 
-        if (!blockEntity.getConduitLevel().isAwakened()) {
+        boolean awakened = blockEntity.getConduitLevel().isAwakened();
+        boolean holding = !blockEntity.tank.isEmpty();
+        if (!awakened && !holding) {
             return false;
         }
 
         int before = tooltip.size();
 
-        CAALang.translate("tooltip.conduitcage.header").forGoggles(tooltip);
+        if (awakened) {
+            CAALang.translate("tooltip.conduitcage.header").forGoggles(tooltip);
 
-        for(MechanicalConduitEffect conduitEffect : blockEntity.getConduitEffects().values()) {
+            for(MechanicalConduitEffect conduitEffect : blockEntity.getConduitEffects().values()) {
 
-            Component effectName = Component.translatable(conduitEffect.getLangKey())
-                    .withStyle(Style.EMPTY.withColor(conduitEffect.getColor()));
+                Component effectName = Component.translatable(conduitEffect.getLangKey())
+                        .withStyle(Style.EMPTY.withColor(conduitEffect.getColor()));
 
-            if (conduitEffect.isActive()){
-                CAALang.text("")
-                    .add(effectName)
-                    .add(CAALang.text(" "))
-                    .add(CAALang.text(blockEntity.tickToDuration(conduitEffect.getTicks()))
-                    .style(ChatFormatting.WHITE))
-                    .forGoggles(tooltip, 1);
+                if (conduitEffect.isActive()){
+                    CAALang.text("")
+                        .add(effectName)
+                        .add(CAALang.text(" "))
+                        .add(CAALang.text(blockEntity.tickToDuration(conduitEffect.getTicks()))
+                        .style(ChatFormatting.WHITE))
+                        .forGoggles(tooltip, 1);
+                }
             }
+        }
+
+        if (holding) {
+            containedFluidTooltip(tooltip, isPlayerSneaking, blockEntity.tank.getCapability());
         }
         return tooltip.size() > before;
     }
