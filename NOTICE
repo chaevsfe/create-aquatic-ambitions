@@ -49,7 +49,27 @@ upstream call sites port unchanged, but no Registrate code is included.
 Assets
 ------
 Textures, models, structures, translations and data files are the upstream
-project's own work and ship under its MIT licence. Minecraft's own textures
-(the conduit and its wind animation, the effect icons) are not bundled: the mod
-draws them from the game's resources at runtime. Assets belonging to Create Fly
-are not bundled either; the mod resolves them from Create Fly at runtime.
+project's own work and ship under its MIT licence. The mod icon is the port's
+render of the Conduit Cage: its frame is the mod's own texture, and its shell
+and eye are Minecraft's conduit textures, which remain the property of Mojang
+Studios. Apart from that icon, Minecraft's own textures (the conduit and its
+wind animation, the effect icons) are not bundled: the mod draws them from the
+game's resources at runtime. Assets belonging to Create Fly are not bundled
+either; the mod resolves them from Create Fly at runtime.
+
+Five of upstream's textures are edited from textures of Create
+(https://github.com/Creators-of-Create/Create) or of Minecraft, and the parts
+that come from those textures stay under their owners' terms. Create's assets
+are All Rights Reserved by The Create Team / The Creators of Create (Create's
+licence, shipped in Create Fly as licenses/Create-LICENSE), so upstream's MIT
+grant does not cover these parts: in assets/create_aquatic_ambitions/textures/,
+item/prismarine_alloy.png is edited from Create's andesite_alloy texture
+(recoloured), item/calcium_rich_powder.png from Create's powdered_obsidian
+texture (recoloured), and block/mechanical_conduit.png, the Conduit Cage
+texture, holds parts of Create's pipes, hose_pulley, engine and
+portable_fluid_interface textures. Minecraft's parts remain the property of
+Mojang Studios: block/mechanical_conduit.png also holds parts of Minecraft's
+prismarine texture, which show in the frame of the mod icon;
+item/suspicious_rock.png is edited from Minecraft's nautilus_shell texture,
+item/prismarine_alloy_rod.png from Minecraft's blaze_rod texture, and
+item/calcium_rich_powder.png also holds parts of Minecraft's gunpowder texture.
