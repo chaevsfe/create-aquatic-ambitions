@@ -8,11 +8,9 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
-import com.simibubi.create.foundation.utility.CreateLang;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.lang.Lang;
-import net.createmod.catnip.lang.LangBuilder;
 import net.createmod.catnip.math.AngleHelper;
 
 import net.davio.aquaticambitions.infrastructure.config.CAAConfigs;
@@ -535,27 +533,33 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 
-        if (!getConduitLevel().isAwakened()) {
+        boolean awakened = getConduitLevel().isAwakened();
+        boolean holding = !tank.isEmpty();
+        if (!awakened && !holding) {
             return false;
         }
 
-        CAALang.translate("tooltip.conduitcage.header").forGoggles(tooltip);
+        if (awakened) {
+            CAALang.translate("tooltip.conduitcage.header").forGoggles(tooltip);
 
-        LangBuilder sec = CreateLang.translate("generic.unit.seconds");
+            for(MechanicalConduitEffect conduitEffect : conduitEffectsMap.values()) {
 
-        for(MechanicalConduitEffect conduitEffect : conduitEffectsMap.values()) {
+                Component effectName = Component.translatable(conduitEffect.getLangKey())
+                        .withStyle(Style.EMPTY.withColor(conduitEffect.getColor()));
 
-            Component effectName = Component.translatable(conduitEffect.getLangKey())
-                    .withStyle(Style.EMPTY.withColor(conduitEffect.getColor()));
-
-            if (conduitEffect.isActive()){
-                CAALang.text("")
-                    .add(effectName)
-                    .add(CAALang.text(" "))
-                    .add(CAALang.text(tickToDuration(conduitEffect.getTicks()))
-                    .style(ChatFormatting.WHITE))
-                    .forGoggles(tooltip, 1);
+                if (conduitEffect.isActive()){
+                    CAALang.text("")
+                        .add(effectName)
+                        .add(CAALang.text(" "))
+                        .add(CAALang.text(tickToDuration(conduitEffect.getTicks()))
+                        .style(ChatFormatting.WHITE))
+                        .forGoggles(tooltip, 1);
+                }
             }
+        }
+
+        if (holding) {
+            containedFluidTooltip(tooltip, isPlayerSneaking, tank.getCapability());
         }
         return true;
     }
