@@ -5,6 +5,8 @@ import com.zurrtum.create.content.logistics.item.filter.attribute.ItemAttributeT
 import com.zurrtum.create.content.logistics.item.filter.attribute.SingletonItemAttribute;
 import net.davio.aquaticambitions.CreateAquaticAmbitions;
 import net.davio.aquaticambitions.registry.CAAFanProcessingTypes;
+import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
+import net.fabricmc.fabric.api.event.registry.RegistryAttributeHolder;
 import net.minecraft.core.Registry;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -22,5 +24,6 @@ public class CAAItemAttributes {
     }
 
     public static void register() {
+        RegistryAttributeHolder.get(CreateRegistries.ITEM_ATTRIBUTE_TYPE).addAttribute(RegistryAttribute.SYNCED);
     }
 }
