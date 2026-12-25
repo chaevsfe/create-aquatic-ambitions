@@ -70,7 +70,11 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
 
     private SmartFluidTankBehaviour tank;
 
+    private static final int SYNC_INTERVAL = 20;
+
     private int awakenedTicks = 0;
+    private int activeEffects = 0;
+    private int ticksSinceSync = 0;
 
     private final int awakenedTicksLimit = 20*CAAConfigs.server().conduitCage.awakenedTimeLimit.get();
 
@@ -203,9 +207,8 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
             tank.getPrimaryHandler().setFluid(remaining > 0 ? new FluidStack(fluidStack, remaining) : FluidStack.EMPTY);
         }
 
-        notifyUpdate();
+        setChanged();
         updateBlockState();
-        sendData();
     }
 
     private boolean potionHasEffect(FluidStack fluidStack, MechanicalConduitEffect conduitEffect) {
@@ -266,12 +269,12 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
         }
 
         int maxAwakanedTicks = 0;
-        boolean countedDown = false;
+        int active = 0;
 
         for(MechanicalConduitEffect conduitEffect : conduitEffectsMap.values()) {
             if (conduitEffect.isActive()) {
                 conduitEffect.subtractTicks();
-                countedDown = true;
+                active++;
 
                 //Handle effects
                 if (conduitEffect.getFluidTag() == Tags.Fluids.MILK) {
@@ -298,10 +301,20 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
             }
             awakenedTicks = maxAwakanedTicks;
         }
-        if (countedDown)
+        if (active > 0)
             setChanged();
         updateBlockState();
-        sendData();
+        ticksSinceSync++;
+        if (active != activeEffects || active > 0 && ticksSinceSync >= SYNC_INTERVAL) {
+            activeEffects = active;
+            sendData();
+        }
+    }
+
+    @Override
+    public void sendData() {
+        ticksSinceSync = 0;
+        super.sendData();
     }
 
     public void lazyTick() {
