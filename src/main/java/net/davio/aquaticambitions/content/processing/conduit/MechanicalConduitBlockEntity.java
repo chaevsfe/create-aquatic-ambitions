@@ -71,10 +71,13 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
     private SmartFluidTankBehaviour tank;
 
     private static final int SYNC_INTERVAL = 20;
+    private static final int MOB_SCAN_INTERVAL = 10;
 
     private int awakenedTicks = 0;
     private int activeEffects = 0;
     private int ticksSinceSync = 0;
+    private int mobScanCooldown = 0;
+    private List<LivingEntity> nearbyMobs = List.of();
 
     private final int awakenedTicksLimit = 20*CAAConfigs.server().conduitCage.awakenedTimeLimit.get();
 
@@ -270,20 +273,22 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
 
         int maxAwakanedTicks = 0;
         int active = 0;
+        List<LivingEntity> targets = List.of();
 
         for(MechanicalConduitEffect conduitEffect : conduitEffectsMap.values()) {
             if (conduitEffect.isActive()) {
                 conduitEffect.subtractTicks();
-                active++;
+                if (active++ == 0)
+                    targets = findTargets();
 
                 //Handle effects
                 if (conduitEffect.getFluidTag() == Tags.Fluids.MILK) {
-                    this.clearEffects();
+                    this.clearEffects(targets);
                 } else if (conduitEffect.getFluidTag() == CAATags.CAAFluidTags.SETS_ON_FIRE.tag) {
-                    this.setOnFire();
+                    this.setOnFire(targets);
                 }
                 else {
-                    this.applyEffects(conduitEffect.getEffect(), conduitEffect.getAmplifier());
+                    this.applyEffects(targets, conduitEffect.getEffect(), conduitEffect.getAmplifier());
                 }
 
                 if (conduitEffect.getTicks() < awakenedTicksLimit) {
@@ -301,8 +306,12 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
             }
             awakenedTicks = maxAwakanedTicks;
         }
-        if (active > 0)
+        if (active > 0) {
             setChanged();
+        } else {
+            mobScanCooldown = 0;
+            nearbyMobs = List.of();
+        }
         updateBlockState();
         ticksSinceSync++;
         if (active != activeEffects || active > 0 && ticksSinceSync >= SYNC_INTERVAL) {
@@ -435,61 +444,54 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity implements IH
         }
     }
 
-    private void applyEffects(MobEffect effect, int amplifier  ) {
-        int range = CAAConfigs.server().conduitCage.conduitCageRange.get();
-        List<LivingEntity> list = getLivingEntities(range);
-
-        if (!list.isEmpty()) {
-            for(LivingEntity entity : list) {
-                if (entityMatchesSelector(entity, entityTypeSelector.get())){
-                    if (this.getBlockPos().closerThan(entity.blockPosition(), (double)range)) {
-                        MobEffectInstance existing = entity.getEffect(effect);
-                        if (existing == null || existing.getDuration() < 25) {
-                            entity.addEffect(new MobEffectInstance(effect, 119, amplifier, true, true));
-                        }
-                    }
-                }
+    private void applyEffects(List<LivingEntity> targets, MobEffect effect, int amplifier) {
+        for(LivingEntity entity : targets) {
+            MobEffectInstance existing = entity.getEffect(effect);
+            if (existing == null || existing.getDuration() < 25) {
+                entity.addEffect(new MobEffectInstance(effect, 119, amplifier, true, true));
             }
         }
     }
 
-    private void clearEffects() {
-        int range = CAAConfigs.server().conduitCage.conduitCageRange.get();
-
-        List<LivingEntity> list = getLivingEntities(range);
-        if (!list.isEmpty()) {
-            for(LivingEntity entity : list) {
-                if (entityMatchesSelector(entity, entityTypeSelector.get())){
-                    if (this.getBlockPos().closerThan(entity.blockPosition(), (double)range)) {
-                        entity.removeAllEffects();
-                    }
-                }
-            }
+    private void clearEffects(List<LivingEntity> targets) {
+        for(LivingEntity entity : targets) {
+            entity.removeAllEffects();
         }
     }
 
-    private void setOnFire() {
-        int range = CAAConfigs.server().conduitCage.conduitCageRange.get();
-
-        List<LivingEntity> list = getLivingEntities(range);
-        if (!list.isEmpty()) {
-            for(LivingEntity entity : list) {
-                if (entityMatchesSelector(entity, entityTypeSelector.get())){
-                    if (this.getBlockPos().closerThan(entity.blockPosition(), (double)range)) {
-                        entity.setSecondsOnFire(5);
-                    }
-                }
-            }
+    private void setOnFire(List<LivingEntity> targets) {
+        for(LivingEntity entity : targets) {
+            entity.setSecondsOnFire(5);
         }
     }
 
-    public List<LivingEntity> getLivingEntities(int range) {
-        int k = this.getBlockPos().getX();
-        int l = this.getBlockPos().getY();
-        int i1 = this.getBlockPos().getZ();
-        AABB aabb = (new AABB((double)k, (double)l, (double)i1, (double)(k + 1), (double)(l + 1), (double)(i1 + 1))).inflate((double)range).expandTowards((double)0.0F, (double)this.level.getHeight(), (double)0.0F);
-        List<LivingEntity> list = this.level.getEntitiesOfClass(LivingEntity.class, aabb);
-        return list;
+    private List<LivingEntity> findTargets() {
+        int range = CAAConfigs.server().conduitCage.conduitCageRange.get();
+        EntitySelectionMode mode = entityTypeSelector.get();
+
+        if (--mobScanCooldown <= 0) {
+            mobScanCooldown = MOB_SCAN_INTERVAL;
+            nearbyMobs = mode == EntitySelectionMode.PLAYERS ? List.of() : getLivingMobs(range);
+        }
+
+        List<LivingEntity> targets = new ArrayList<>();
+        for(LivingEntity mob : nearbyMobs) {
+            if (!mob.isRemoved() && isTarget(mob, mode, range))
+                targets.add(mob);
+        }
+        for(Player player : this.level.players()) {
+            if (!player.isSpectator() && isTarget(player, mode, range))
+                targets.add(player);
+        }
+        return targets;
+    }
+
+    private boolean isTarget(LivingEntity entity, EntitySelectionMode mode, int range) {
+        return entityMatchesSelector(entity, mode) && this.getBlockPos().closerThan(entity.blockPosition(), range);
+    }
+
+    private List<LivingEntity> getLivingMobs(int range) {
+        return this.level.getEntitiesOfClass(LivingEntity.class, new AABB(this.getBlockPos()).inflate(range), entity -> !(entity instanceof Player));
     }
 
     public float getConversionRate(FluidStack fluidStack) {
