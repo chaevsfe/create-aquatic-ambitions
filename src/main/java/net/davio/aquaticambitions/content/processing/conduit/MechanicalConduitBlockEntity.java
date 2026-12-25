@@ -55,7 +55,11 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity {
 
     protected SmartFluidTankBehaviour tank;
 
+    private static final int SYNC_INTERVAL = 20;
+
     private int awakenedTicks = 0;
+    private int activeEffects = 0;
+    private int ticksSinceSync = 0;
 
     private static int tankCapacity() {
         return CAAConfig.server().conduitCage.conduitFluidCapacity.get() * DROPLETS_PER_MILLIBUCKET;
@@ -160,9 +164,8 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity {
 
         tank.getPrimaryHandler().extractAny(consumed);
 
-        notifyUpdate();
+        setChanged();
         updateBlockState();
-        sendData();
     }
 
     private boolean potionHasEffect(FluidStack fluidStack, MechanicalConduitEffect conduitEffect) {
@@ -197,12 +200,12 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity {
         consumeFluid();
 
         int maxAwakanedTicks = 0;
-        boolean countedDown = false;
+        int active = 0;
 
         for(MechanicalConduitEffect conduitEffect : getConduitEffects().values()) {
             if (conduitEffect.isActive()) {
                 conduitEffect.subtractTicks();
-                countedDown = true;
+                active++;
 
                 switch (conduitEffect.getBehavior()) {
                     case CLEAR_EFFECTS -> this.clearEffects();
@@ -230,10 +233,20 @@ public class MechanicalConduitBlockEntity extends SmartBlockEntity {
 
             awakenedTicks = maxAwakanedTicks;
         }
-        if (countedDown)
+        if (active > 0)
             setChanged();
         updateBlockState();
-        sendData();
+        ticksSinceSync++;
+        if (active != activeEffects || active > 0 && ticksSinceSync >= SYNC_INTERVAL) {
+            activeEffects = active;
+            sendData();
+        }
+    }
+
+    @Override
+    public void sendData() {
+        ticksSinceSync = 0;
+        super.sendData();
     }
 
     @Override
